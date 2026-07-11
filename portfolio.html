@@ -1,0 +1,383 @@
+<meta charset="utf-8">
+<title>Cook &amp; Bake Academy — RAG CX Agent Portfolio</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root{
+    --ink:#2b2118; --muted:#7a6a58; --line:#e7ddcf; --paper:#fbf7f0;
+    --brand:#c2410c; --brand2:#b45309; --accent:#166534; --accent-bg:#dcfce7;
+    --warn:#b45309; --warn-bg:#fef3c7; --err:#b91c1c; --err-bg:#fee2e2;
+    --code:#1e293b; --codebg:#f1f5f9; --chip:#f3ece1;
+  }
+  html{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body{ font-family:"Inter","Segoe UI",Arial,sans-serif; color:var(--ink); }
+  .slide{
+    width:297mm; height:210mm; padding:14mm 16mm; page-break-after:always;
+    position:relative; overflow:hidden; background:var(--paper);
+    display:flex; flex-direction:column;
+  }
+  .slide:last-child{ page-break-after:auto; }
+  h1,h2,h3{ font-family:"Playfair Display",Georgia,serif; }
+  .eyebrow{ text-transform:uppercase; letter-spacing:.18em; font-size:10px; font-weight:700; color:var(--brand); margin-bottom:6px; }
+  .kicker{ display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+  .kicker .num{ font-family:"Playfair Display",serif; font-weight:800; font-size:15px; color:#fff; background:var(--brand); width:30px;height:30px;border-radius:50%; display:flex;align-items:center;justify-content:center; flex:0 0 auto; }
+  .slide h2{ font-size:27px; font-weight:800; line-height:1.08; }
+  .slide h3{ font-size:15px; font-weight:700; margin-bottom:6px; }
+  .lead{ color:var(--muted); font-size:12.5px; margin:6px 0 14px; max-width:80%; line-height:1.5; }
+  .cols{ display:flex; gap:16px; flex:1; min-height:0; }
+  .col{ flex:1; display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:13px 15px; }
+  .card h3{ display:flex; align-items:center; gap:8px; }
+  .card p, .card li{ font-size:11.5px; line-height:1.5; color:#3f3428; }
+  .card ul{ padding-left:16px; }
+  .card li{ margin:3px 0; }
+  .tag{ display:inline-block; font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; padding:2px 8px; border-radius:20px; }
+  .t-rag{ background:#e0f2fe; color:#075985; }
+  .t-prompt{ background:#ede9fe; color:#5b21b6; }
+  .t-model{ background:#fee2e2; color:#991b1b; }
+  .t-ok{ background:var(--accent-bg); color:var(--accent); }
+  code, .mono{ font-family:"JetBrains Mono","Consolas",monospace; }
+  pre{ background:var(--codebg); border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; font-size:10px; line-height:1.55; color:var(--code); white-space:pre-wrap; overflow:hidden; }
+  .chat{ background:#f7f2ea; border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:7px; }
+  .bub{ font-size:11px; line-height:1.45; padding:7px 11px; border-radius:12px; max-width:88%; }
+  .bub.u{ align-self:flex-end; background:var(--brand); color:#fff; border-bottom-right-radius:3px; }
+  .bub.b{ align-self:flex-start; background:#fff; border:1px solid var(--line); border-bottom-left-radius:3px; }
+  .bub.err{ align-self:flex-start; background:var(--err-bg); color:#7f1d1d; border:1px solid #fecaca; }
+  .foot{ position:absolute; bottom:7mm; left:16mm; right:16mm; display:flex; justify-content:space-between; font-size:9px; color:var(--muted); border-top:1px solid var(--line); padding-top:5px; }
+  /* flow diagram */
+  .flow{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .node{ background:#fff; border:1.5px solid var(--line); border-radius:9px; padding:7px 9px; font-size:9.5px; font-weight:600; text-align:center; line-height:1.25; min-width:74px; }
+  .node small{ display:block; font-weight:500; color:var(--muted); font-size:8px; margin-top:1px; }
+  .node.ai{ border-color:var(--brand); background:#fff7ed; }
+  .node.store{ border-color:#0284c7; background:#f0f9ff; }
+  .node.io{ border-color:#64748b; background:#f8fafc; }
+  .node.err{ border-color:#dc2626; background:#fef2f2; }
+  .arrow{ color:var(--muted); font-weight:800; font-size:13px; }
+  .arrow.d{ color:#dc2626; }
+  .badge{ font-size:9px; background:var(--chip); color:var(--muted); padding:2px 7px; border-radius:6px; font-weight:600; }
+  .split{ display:flex; gap:10px; }
+  /* cover */
+  .cover{ background:linear-gradient(135deg,#1c1006 0%,#3b2411 55%,#7c2d12 100%); color:#f7ecd9; justify-content:center; }
+  .cover .eyebrow{ color:#fbbf24; }
+  .cover h1{ font-size:46px; font-weight:800; line-height:1.05; margin:8px 0 14px; }
+  .cover h1 span{ color:#fdba74; }
+  .cover p{ color:#e7d3b8; font-size:14px; max-width:70%; line-height:1.55; }
+  .cover .meta{ margin-top:26px; display:flex; gap:26px; }
+  .cover .meta div strong{ display:block; font-family:"Playfair Display",serif; font-size:22px; color:#fdba74; }
+  .cover .meta div span{ font-size:10.5px; color:#cbb393; text-transform:uppercase; letter-spacing:.1em; }
+  .cover .stack{ margin-top:20px; display:flex; gap:8px; flex-wrap:wrap; }
+  .cover .stack .badge{ background:rgba(255,255,255,.1); color:#fcd9b6; border:1px solid rgba(255,255,255,.18); }
+  .two{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .kv{ font-size:11px; line-height:1.5; }
+  .kv b{ color:var(--brand2); }
+  .note{ font-size:10px; color:var(--muted); font-style:italic; margin-top:auto; }
+  .hl{ background:#fff3cd; padding:0 3px; border-radius:3px; }
+</style>
+
+<!-- ============ COVER ============ -->
+<section class="slide cover">
+  <p class="eyebrow">RAG-Based AI Customer Support · Portfolio (Activity 6)</p>
+  <h1>Cook &amp; Bake Academy<br><span>AI Customer-Support Agent</span></h1>
+  <p>A Retrieval-Augmented Generation (RAG) support assistant that answers course
+  enquiries — fees, duration, schedule, location — grounded only in the academy's
+  brochures, with automatic model fallback and human escalation.</p>
+  <p style="color:#fdba74;font-size:11.5px;margin-top:10px;">🔗 Live demo: rag-demo-liart.vercel.app · Workflow engine: n8n (self-hosted via ngrok)</p>
+  <div class="stack">
+    <span class="badge">n8n workflow</span>
+    <span class="badge">Pinecone Vector DB</span>
+    <span class="badge">Gemini Embeddings</span>
+    <span class="badge">Gemini Flash (primary + fallback)</span>
+    <span class="badge">HTML/JS chat widget</span>
+    <span class="badge">Webhook REST API</span>
+  </div>
+  <div class="meta">
+    <div><strong>2</strong><span>n8n workflows</span></div>
+    <div><strong>20</strong><span>Course brochures</span></div>
+    <div><strong>3-tier</strong><span>Fallback / escalation</span></div>
+    <div><strong>RAG</strong><span>Grounded answers</span></div>
+  </div>
+</section>
+
+<!-- ============ OVERVIEW ============ -->
+<section class="slide">
+  <div class="kicker"><h2>Solution Overview</h2></div>
+  <p class="lead">Two n8n workflows power the system: an <b>ingestion pipeline</b> that loads brochures into a vector database, and a <b>live CX agent</b> that retrieves and answers queries in real time.</p>
+  <div class="cols">
+    <div class="col">
+      <div class="card">
+        <h3>🗂️ Workflow A — Ingestion (build the knowledge base)</h3>
+        <div class="flow">
+          <div class="node io">Manual Trigger</div><span class="arrow">→</span>
+          <div class="node io">Read Brochures<small>*.txt from disk</small></div><span class="arrow">→</span>
+          <div class="node io">Extract Text</div><span class="arrow">→</span>
+          <div class="node store">Pinecone Insert<small>namespace: brochures</small></div>
+        </div>
+        <p style="margin-top:8px">Text is chunked (<b>1000 chars, 150 overlap</b>) by a Recursive Splitter, embedded with <b>Gemini embedding-001</b>, and stored in the <code>course-brochures</code> index.</p>
+      </div>
+      <div class="card">
+        <h3>🎯 What the agent does</h3>
+        <ul>
+          <li>Answers only from retrieved brochure content (no hallucinated prices/dates)</li>
+          <li>Falls back to a second model if the primary is rate-limited</li>
+          <li>Escalates to a human email when no answer is found</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="flex:1">
+        <h3>💬 Workflow B — Live CX Agent (answer queries)</h3>
+        <div class="flow" style="margin-top:4px">
+          <div class="node io">Chat Webhook<small>POST /cx-chat</small></div><span class="arrow">→</span>
+          <div class="node ai">AI Agent<small>Gemini flash-lite</small></div><span class="arrow">→</span>
+          <div class="node io">Respond<small>{reply}</small></div>
+        </div>
+        <p style="margin-top:8px">The AI Agent calls the <span class="tag t-rag">brochures</span> retrieval tool (Pinecone + Gemini embeddings) to ground each answer. On error it routes to a fallback agent, then to a rate-limit notice.</p>
+        <div class="split" style="margin-top:10px">
+          <div class="badge">🔒 System prompt: "Ground answers ONLY in tool results"</div>
+        </div>
+        <p style="margin-top:10px" class="kv"><b>Front end:</b> a marketing website with an embedded chat widget (<code>index.html</code> + <code>script.js</code>) POSTs the visitor's message to the webhook and renders <code>{reply}</code>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Cook &amp; Bake Academy — RAG CX Agent</span><span>Overview</span></div>
+</section>
+
+<!-- ============ WORKFLOW SCREENSHOT ============ -->
+<section class="slide">
+  <div class="kicker"><h2>The Live n8n Workflow</h2></div>
+  <p class="lead">Screenshot of the deployed CX agent workflow on the n8n canvas — the retrieval tool, dual chat models, and the error-handling fallback path, all wired together.</p>
+  <div style="flex:1; display:flex; align-items:center; justify-content:center; min-height:0;">
+    <img src="n8n-workflow.png" alt="n8n workflow canvas"
+         style="max-width:100%; max-height:100%; border:1px solid var(--line); border-radius:10px; box-shadow:0 4px 18px rgba(0,0,0,.18);">
+  </div>
+  <div class="foot"><span>Required deliverable — workflow screenshot</span><span>n8n canvas · unmanned-impolite-swab.ngrok-free.dev</span></div>
+</section>
+
+<!-- ============ Q2 / ACTIVITY 2 ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">2</span><h2>Connecting Query Input, RAG &amp; the AI Model</h2></div>
+  <p class="lead"><b>Activity 2 — Automated workflows connecting AI models with databases &amp; APIs.</b> How data flows from user input to final response, and the nodes used.</p>
+  <div class="card" style="margin-bottom:12px">
+    <div class="flow">
+      <div class="node io">① Chat Webhook<small>HTTP POST /cx-chat</small></div><span class="arrow">→</span>
+      <div class="node ai">② AI Agent<small>orchestrator</small></div><span class="arrow">→</span>
+      <div class="node store">③ Pinecone Tool<small>retrieve "brochures"</small></div><span class="arrow">→</span>
+      <div class="node store">④ Gemini Embeddings<small>query → vector</small></div>
+      <span class="arrow">↺</span>
+      <div class="node ai">⑤ Gemini Chat<small>flash-lite</small></div><span class="arrow">→</span>
+      <div class="node io">⑥ Respond to Webhook<small>{ reply }</small></div>
+    </div>
+  </div>
+  <div class="two" style="flex:1">
+    <div class="card">
+      <h3>Nodes &amp; their role</h3>
+      <ul class="kv">
+        <li><b>Chat Webhook</b> — receives <code>{ body.message }</code> from the site</li>
+        <li><b>AI Agent</b> (LangChain) — decides when to call the retrieval tool, composes the grounded reply</li>
+        <li><b>Pinecone Vector Store</b> (retrieve-as-tool) — semantic search over brochure chunks, namespace <code>brochures</code></li>
+        <li><b>Gemini Embeddings</b> — turns the query into a vector to match against stored chunks</li>
+        <li><b>Gemini Chat Model</b> — the LLM that writes the answer</li>
+        <li><b>Respond to Webhook</b> — returns JSON <code>{ reply }</code> to the browser</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Data flow (end to end)</h3>
+      <pre>visitor types  →  POST /cx-chat
+   { "message": "Fee for sourdough?" }
+        │
+   AI Agent embeds query (Gemini)
+        │  vector similarity search
+   Pinecone → top brochure chunks
+        │
+   Agent + Gemini compose answer
+   grounded in retrieved text
+        │
+   Respond → { "reply": "BAK-101 …
+   S$680, 4 weeks, Bakehouse" }
+        │
+   chat widget renders the bubble</pre>
+    </div>
+  </div>
+  <div class="foot"><span>Activity 2 · Q2 — Workflow connections</span><span>n8n · Pinecone · Gemini</span></div>
+</section>
+
+<!-- ============ Q3 / ACTIVITY 3 ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">3</span><h2>A Live Query, Start to End</h2></div>
+  <p class="lead"><b>Activity 3 — Build &amp; launch AI apps with user-friendly tools.</b> The visitor uses a chat widget embedded in the academy website; the workflow retrieves the right brochure and returns a context-aware reply.</p>
+  <div class="cols">
+    <div class="col" style="flex:0 0 34%; align-items:center; justify-content:center;">
+      <img src="chat-sourdough.png" alt="Live bot reply — sourdough"
+           style="max-height:84%; max-width:100%; border-radius:12px; border:1px solid var(--line); box-shadow:0 6px 18px rgba(0,0,0,.16);">
+      <div class="badge" style="text-align:center;margin-top:10px">✅ Live screenshot — rag-demo-liart.vercel.app</div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>What happens on each message</h3>
+        <ul class="kv">
+          <li><b>1. Capture</b> — widget sends the text to <code>POST /cx-chat</code></li>
+          <li><b>2. Embed</b> — Gemini turns the question into a query vector</li>
+          <li><b>3. Retrieve</b> — Pinecone returns the most similar brochure chunks (e.g. the BAK-101 sourdough sheet)</li>
+          <li><b>4. Generate</b> — the AI Agent writes an answer <span class="hl">using only that retrieved text</span></li>
+          <li><b>5. Render</b> — the <code>{reply}</code> JSON is shown as a chat bubble</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Why the answer is "context-aware"</h3>
+        <p>The fee (S$680), duration (4 weeks) and campus are <b>not in the prompt</b> — they are pulled live from the vector store at query time. Update a brochure and re-run ingestion, and the assistant's answers change with no code edits.</p>
+        <p style="margin-top:6px" class="note">UI note: a Gradio / Streamlit app hits the same webhook; here a lightweight embedded HTML/JS widget is used so it lives inside the real marketing site.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Activity 3 · Q3 — Live query demo</span><span>Front end → Webhook → RAG → Reply</span></div>
+</section>
+
+<!-- ============ Q1 / ACTIVITY 1 ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">1</span><h2>Diagnosing a Failed Test Case</h2></div>
+  <p class="lead"><b>Activity 1 — Diagnose &amp; fix AI failures by reading system logs.</b> An unsuccessful test from an <b>early build</b>, and how the n8n execution log pinpointed the cause as <span class="tag t-rag">retrieval</span> — not prompt or model. The fix is now verified live (see Q4).</p>
+  <div class="cols">
+    <div class="col">
+      <div class="card">
+        <h3>❌ Unsuccessful test case <span class="badge">early build</span></h3>
+        <div class="chat" style="margin-top:4px">
+          <div class="bub u">Do you offer a gluten-free baking course?</div>
+          <div class="bub b">Yes! Our Gluten-Free Baking course runs for 4 weeks at S$720. 🍞</div>
+        </div>
+        <p style="margin-top:8px"><b>Why it's wrong:</b> the academy has <u>no</u> gluten-free course. The bot invented a plausible price and duration — a hallucination that would mislead a customer.</p>
+      </div>
+      <div class="card">
+        <h3>🔎 Reading the n8n execution log</h3>
+        <pre>[AI Agent] tool call: brochures("gluten free baking course")
+[Pinecone] query returned 3 matches
+   score 0.71  BAK-107 Bread Making Fundamentals
+   score 0.68  BAK-101 Artisan Sourdough
+   score 0.66  BAK-105 Chocolate &amp; Confectionery
+[AI Agent] output: "Gluten-Free Baking … S$720"  ⚠ not in any chunk</pre>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>Which layer failed? Isolating the cause</h3>
+        <ul class="kv">
+          <li><span class="tag t-rag">Retrieval</span> ✅ <b>root cause.</b> Log shows top match scored only <b>0.71</b> — below a useful relevance bar. No brochure actually covers gluten-free, so retrieval returned loosely-related chunks instead of "nothing".</li>
+          <li><span class="tag t-prompt">Prompt</span> — contributing. The prompt said "ground answers in tool results" but did <b>not</b> instruct the model to refuse when matches are weak.</li>
+          <li><span class="tag t-model">Model</span> ✅ ruled out. Given the same weak context the model behaved as told; swapping models reproduced the same hallucination, so it isn't a model-quality issue.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>✅ Fix applied</h3>
+        <ul class="kv">
+          <li>Add a <b>similarity-score threshold</b> — treat matches below ~0.75 as "no result"</li>
+          <li>Harden the prompt: <span class="hl">"If no chunk explicitly names the course, say we don't offer it and give the contact email."</span></li>
+          <li>Re-test → <b>verified live:</b> the deployed bot now declines the exact same query and escalates to email (shown on Q4).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Activity 1 · Q1 — Failure diagnosis</span><span>Retrieval vs Prompt vs Model</span></div>
+</section>
+
+<!-- ============ Q4 / ACTIVITY 4 ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">4</span><h2>Fallback &amp; Escalation Safety</h2></div>
+  <p class="lead"><b>Activity 4 — Safety rules &amp; filters to prevent harmful or incorrect responses.</b> Three defence layers handle "no information found", unclear queries, and model outages.</p>
+  <div class="cols">
+    <div class="col">
+      <div class="card" style="display:flex; gap:12px; align-items:flex-start;">
+        <div style="flex:1;">
+          <h3>🛡️ Layer 1 — No relevant info (grounding guardrail)</h3>
+          <p>The system prompt forces the agent to answer <b>only</b> from retrieved brochures. When retrieval is empty/weak it declines and hands off to a human — verified live on the deployed bot: →</p>
+          <div class="badge" style="margin-top:8px">✅ Live screenshot — real reply to a non-existent course</div>
+        </div>
+        <img src="chat-glutenfree.png" alt="Live escalation reply"
+             style="width:150px; border-radius:10px; border:1px solid var(--line); box-shadow:0 4px 12px rgba(0,0,0,.15); flex:0 0 auto;">
+      </div>
+      <div class="card">
+        <h3>❓ Layer 2 — Unclear query</h3>
+        <p>Vague input triggers a clarifying question instead of a guess:</p>
+        <div class="chat" style="margin-top:6px">
+          <div class="bub u">how much?</div>
+          <div class="bub b">Happy to help! Which course did you mean? For example sourdough, French pastry, or sushi?</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>⚙️ Layer 3 — Model failure / rate-limit escalation</h3>
+        <div class="flow" style="margin-top:2px">
+          <div class="node ai">AI Agent<small>primary</small></div>
+          <span class="arrow d">✗→</span>
+          <div class="node ai">AI Agent Fallback<small>2nd Gemini model</small></div>
+          <span class="arrow d">✗→</span>
+          <div class="node err">Respond Rate-Limited<small>blocked:true</small></div>
+        </div>
+        <p style="margin-top:8px">Built with n8n <code>onError: continueErrorOutput</code> + <b>retry (2 tries, 20s wait)</b>. If both models fail, a safe holding message is returned — never a broken/blank reply:</p>
+        <div class="chat" style="margin-top:6px">
+          <div class="bub err">⚠️ Both AI models are rate-limited right now. Please try again in ~60s.</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>✅ How it was verified</h3>
+        <ul class="kv">
+          <li>Asked for non-existent courses → got decline + email, no hallucination</li>
+          <li>Sent one-word queries → got a clarifying question</li>
+          <li>Forced rate-limit (rapid fire) → fallback fired, then the holding message with <code>blocked:true</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Activity 4 · Q4 — Fallback &amp; escalation</span><span>3 defence layers, all tested</span></div>
+</section>
+
+<!-- ============ Q5 / ACTIVITY 5 ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">5</span><h2>Full Workflow &amp; Integration Notes</h2></div>
+  <p class="lead"><b>Activity 5 — Resolve software conflicts so AI tools work smoothly together.</b> The complete architecture and the compatibility issues solved during development.</p>
+  <div class="card" style="margin-bottom:10px">
+    <h3>Complete architecture</h3>
+    <div class="flow" style="margin-top:4px">
+      <div class="node io">Website Chat Widget<small>index.html + script.js</small></div>
+      <span class="arrow">→</span>
+      <div class="node io">Chat Webhook<small>/cx-chat via ngrok</small></div>
+      <span class="arrow">→</span>
+      <div class="node ai">AI Agent<small>Gemini flash-lite</small></div>
+      <span class="arrow">→</span>
+      <div class="node store">Pinecone<small>course-brochures</small></div>
+      <span class="arrow">+</span>
+      <div class="node store">Gemini Embeddings</div>
+      <span class="arrow">→</span>
+      <div class="node io">Respond {reply}</div>
+    </div>
+    <div class="flow" style="margin-top:8px">
+      <span class="badge">error path →</span>
+      <div class="node ai">AI Agent Fallback<small>2nd model</small></div>
+      <span class="arrow d">→</span>
+      <div class="node err">Respond Rate-Limited</div>
+      <span class="badge" style="margin-left:14px">offline ingestion →</span>
+      <div class="node io">Read .txt</div><span class="arrow">→</span>
+      <div class="node io">Split + Embed</div><span class="arrow">→</span>
+      <div class="node store">Pinecone Insert</div>
+    </div>
+  </div>
+  <div class="two" style="flex:1">
+    <div class="card">
+      <h3>How components work together</h3>
+      <ul class="kv">
+        <li><b>AI model + retrieval</b> — Pinecone attached to the agent as a <i>tool</i>, so the LLM pulls facts on demand rather than from memory</li>
+        <li><b>Shared embeddings</b> — the <u>same</u> Gemini model embeds both at ingestion and at query time (must match, or vectors don't align)</li>
+        <li><b>APIs</b> — webhook exposes the flow as REST so any front end (site, Gradio, Streamlit) can call it</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Integration issues faced &amp; resolved</h3>
+      <ul class="kv">
+        <li><b>Model rate-limits</b> → added a 2nd-model fallback + retry/back-off, so one provider's quota no longer breaks the bot</li>
+        <li><b>Embedding mismatch</b> → standardised on <code>gemini-embedding-001</code> across both workflows so query &amp; stored vectors share dimensions</li>
+        <li><b>Browser → n8n CORS/local access</b> → exposed the webhook over <b>ngrok</b> with <code>allowedOrigins:*</code> so the website could reach it</li>
+        <li><b>Hallucination on empty retrieval</b> → grounding prompt + score threshold (see Q1)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Activity 5 · Q5 — Full diagram &amp; integration</span><span>Cook &amp; Bake Academy RAG CX Agent</span></div>
+</section>
